@@ -1,0 +1,41 @@
+name: Vote Application Smoke Test
+
+on:
+  pull_request:
+
+
+permissions:
+  contents: read
+
+jobs:
+  vote-smoke-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Display Docker version
+        run: docker --version
+      - name: Build Vote application image
+        run: docker build --tag vote-smoke-test --file ./vote/Dockerfile ./vote
+      - name: Start Vote application container
+        run: docker run --detach --name vote-smoke-test --publish 8080:80 vote-smoke-test
+      - name: Wait for application and check HTTP response
+        run: |
+          set -e
+          for attempt in {1..30}; do
+            status=$(curl --connect-timeout 1 --max-time 1 --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/ || true)
+            if [ "$status" = "200" ]; then
+              echo "Voting app returned HTTP 200."
+              exit 0
+            fi
+            echo "Attempt ${attempt}/30: received '${status:-no response}'. Waiting..."
+            sleep 2
+          done
+          echo "Voting app did not return HTTP 200 within 60 seconds."
+          exit 1
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs vote-smoke-test || true
+      - name: Remove test container
+        if: always()
+        run: docker rm --force vote-smoke-test || true
