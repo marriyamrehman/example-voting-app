@@ -29,7 +29,7 @@ jobs:
               exit 0
             fi
             echo "Attempt ${attempt}/30: received '${status:-no response}'. Waiting..."
-            sleep 2
+            sleep 1
           done
           echo "Voting app did not return HTTP 200 within 60 seconds."
           exit 1
