@@ -56,6 +56,24 @@ kubectl delete -f k8s-specifications/
 * A [Postgres](https://hub.docker.com/_/postgres/) database backed by a Docker volume
 * A [Node.js](/result) web app which shows the results of the voting in real time
 
+## CI Smoke Test
+
+### What does the check verify?
+The GitHub Actions workflow builds the Vote application Docker image, starts a container, and checks that the homepage returns HTTP 200.
+
+### How to rerun the check?
+The workflow runs automatically when a pull request is opened, updated, or reopened. You can also rerun it using the Re-run jobs option in GitHub Actions.
+
+### One limitation
+This is only a smoke test of the homepage. It does not test vote submission or Redis integration.
+
+
+### Tested environment
+- Baseline commit: `63e9150ca17af4ed05880d4245e486481f73fcb4`
+- GitHub Actions runner: `ubuntu-24.04`
+- Docker version: `28.0.4`
+- Local Git version: `2.56.1.windows.2`
+
 ## Notes
 
 The voting application only accepts one vote per client browser. It does not register additional votes if a vote has already been submitted from a client.
